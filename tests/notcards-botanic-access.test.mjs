@@ -75,7 +75,7 @@ test('Botanic bridge reads and writes existing account notebooks without trigger
   assert.equal(unknown.response.status,401);assert.equal(app.store.db.prepare('SELECT COUNT(*) AS count FROM users').get().count,unknownBefore);
 
   const ownerAccount=await app.store.account(owner.id),collisionConversation='9feae231-7b27-4cd4-b437-f13454022c4c',collisionCard=botanicCompanionCardId(owner.id,collisionConversation);
-  await ownerAccount.notebook.put({id:collisionCard,title:'Existing unrelated note',sourceType:'text',url:null,segments:[],revisions:[],personalNotes:'Keep me'});
+  await ownerAccount.notebook.put({id:collisionCard,title:'Existing unrelated note',updatedAt:new Date().toISOString(),sourceType:'text',url:null,segments:[],revisions:[],personalNotes:'Keep me'});
   const collision=await call('/api/botanic/companion',{method:'POST',body:{conversationId:collisionConversation,title:'Would collide',requestId:'collision_test_001'}});
   assert.equal(collision.response.status,409);assert.equal((await ownerAccount.notebook.get(collisionCard)).title,'Existing unrelated note');
 
@@ -100,4 +100,24 @@ test('Botanic bridge reads and writes existing account notebooks without trigger
   assert.equal(callback.status,200,callback.text);
   const confirmed=await call(`/api/notes/${first.body.cardId}/botanic-launch`);assert.equal(confirmed.body.conversationUrl,`${botanicOrigin}/c/${conversationId}`);
   assert.equal(imports,0);
+  let readySignals = 0;
+  app.store.onVideoReady = () => { readySignals++; };
+  app.store.videoImporter.enqueue = async () => ({status:'ready',title:'Captioned fixture',
+    segments:[{start:12,text:'Private source for browser qualification.'}]});
+  const capture = { workspaceCaptureId:'36c15a63-1161-46fb-9704-8222326cd223', workspaceBody:'Indented\n\n  verbatim',
+    title:'Video research',url:'https://www.youtube.com/watch?v=dQw4w9WgXcQ' };
+  const save = async body => (await call('/api/notes',{method:'POST',body})).body;
+  const firstCapture = await save(capture);
+  assert.equal(firstCapture.personalNotes,capture.workspaceBody,JSON.stringify(firstCapture));
+  assert.equal(firstCapture.autoSummaryEligible,false);
+  assert.notEqual(firstCapture.id,'dQw4w9WgXcQ');
+  assert.equal((await save(capture)).id,firstCapture.id);
+  const separateCapture = await save({...capture,workspaceCaptureId:'01cc06ec-985a-470a-93f1-678a996a7380'});
+  assert.notEqual(separateCapture.id,firstCapture.id);
+  await Promise.all(app.store.videoImportJobs.values());
+  const {body:reopened} = await call('/api/notes/'+firstCapture.id);
+  assert.equal(reopened.segments[0].start,12);
+  assert.equal(reopened.personalNotes,capture.workspaceBody);
+  assert.equal(readySignals,0);
+  assert.equal((await call('/api/notes/'+firstCapture.id,{subject:'other-subject'})).response.status,404);
 });

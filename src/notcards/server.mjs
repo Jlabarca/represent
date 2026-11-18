@@ -189,7 +189,16 @@ export async function startNotcardsServer({directory=process.env.NOTCARDS_DATA_D
             const owner=persistence.db.prepare('SELECT subject FROM users WHERE id=?').get(current.user.id),links=botanicReceipts.activeForSubject(owner.subject);
             return json(200,notes.map(note=>({...note,conversationId:links.get(note.id)??null})));
           }
-          if(path==='/api/notes'&&req.method==='POST')return json(201,await persistence.createNote(current.user.id,parseBridgeBody(),{scheduleVideoWork:false}));
+          if (path === '/api/notes' && req.method === 'POST') {
+            const input = parseBridgeBody();
+            if (input.workspaceCaptureId != null) {
+              const result = await persistence.compose(current.user.id, {
+                draftId: input.workspaceCaptureId, body: input.workspaceBody, title: input.title || '', split: false, folderId: null,
+              }, { allowAutoSummary: false, sourceUrl: input.url });
+              return json(201, await account.notebook.get(result.ids[0]));
+            }
+            return json(201, await persistence.createNote(current.user.id,input,{scheduleVideoWork:false}));
+          }
           const launch=/^\/api\/notes\/([A-Za-z0-9_-]{11})\/botanic-launch$/.exec(path);
           if(launch){const id=launch[1],note=await account.notebook.get(id);if(!note)throw problem(404,'Notebook not found.');
             const owner=persistence.db.prepare('SELECT subject FROM users WHERE id=?').get(current.user.id);

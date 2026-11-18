@@ -3,7 +3,7 @@ import {createHash, randomBytes, randomUUID} from 'node:crypto';
 import {mkdir, chmod, readFile, writeFile, unlink, readdir, stat} from 'node:fs/promises';
 import {join} from 'node:path';
 import {NotebookStore, videoIdentity, replaceFile, parseTranscript} from '../clay-notes/core.mjs';
-import {extractLinks, sourceTypeForLink, youtubeVideo} from '../clay-notes/web/composer-links.mjs';
+import {canonicalizeLink,extractLinks, sourceTypeForLink, youtubeVideo} from '../clay-notes/web/composer-links.mjs';
 import {VideoImportService} from './video-import.mjs';
 import {locales} from '../clay-notes/web/i18n.mjs';
 
@@ -333,14 +333,16 @@ export class NotcardsStore {
     return updated;
   }
 
-  async compose(userId,input) {
+  async compose(userId,input,{allowAutoSummary=true,sourceUrl}={}) {
     if(!input||typeof input!=='object'||!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(input.draftId||''))throw problem(400,'A valid draftId is required');
     if(typeof input.body!=='string'||input.body.length>50_000)throw problem(400,'Draft text is required and must be at most 50,000 characters');
     if(typeof input.title!=='string'||input.title.length>500||typeof input.split!=='boolean'||!(input.folderId===null||typeof input.folderId==='string'&&/^[0-9a-f-]{36}$/i.test(input.folderId)))throw problem(400,'Composer options are invalid');
     if(!input.body.trim()&&!input.title.trim())throw problem(400,'Enter a note or a title');
-    const links=extractLinks(input.body);
+    const explicitSource = sourceUrl && canonicalizeLink(sourceUrl);
+    if (sourceUrl && !explicitSource) throw problem(400,'Invalid source address');
+    const links = [...new Set([explicitSource, ...extractLinks(input.body)].filter(Boolean))];
     if(links.length>100)throw problem(400,'A draft can contain at most 100 unique links');
-    const payload={body:input.body,title:clean(input.title,500),split:input.split,folderId:input.folderId,links};
+    const payload={body:input.body,title:clean(input.title,500),split:input.split,folderId:input.folderId,links,...(!allowAutoSummary && {workspace:true})};
     const payloadJson=JSON.stringify(payload),payloadHash=hashHex(payloadJson),account=await this.account(userId);
     const result=await this.withAccountWrite(account,async()=>{
       if(payload.folderId&&!account.folders.some(folder=>folder.id===payload.folderId))throw problem(400,'Choose a folder in your account');
@@ -349,7 +351,7 @@ export class NotcardsStore {
       if(!draft){
         const items=payload.split&&links.length?links:[links[0]||null];
         const firstYoutube=links.length?Boolean(youtubeVideo(links[0])):false;
-        const plan=items.map((link,index)=>({link,index,id:randomBytes(9).toString('base64url').slice(0,11),sourceType:payload.split?(link?sourceTypeForLink(link):'text'):(links.length?sourceTypeForLink(links[0]):'text'),autoSummaryEligible:index===0&&firstYoutube}));
+        const plan=items.map((link,index)=>({link,index,id:randomBytes(9).toString('base64url').slice(0,11),sourceType:payload.split?(link?sourceTypeForLink(link):'text'):(links.length?sourceTypeForLink(links[0]):'text'),autoSummaryEligible:allowAutoSummary&&index===0&&firstYoutube}));
         const rowPayload={...payload,plan};
         const estimated=plan.reduce((sum,item)=>sum+Buffer.byteLength(JSON.stringify({id:item.id,url:item.link,title:payload.title,personalNotes:item.index===0?payload.body:'',composerDraftId:input.draftId}))+2048,0);
         await this.assertCapacity(account,{newNotes:plan.length,additionalBytes:estimated});
