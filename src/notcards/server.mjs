@@ -182,6 +182,10 @@ export async function startNotcardsServer({directory=process.env.NOTCARDS_DATA_D
             return json(201,await botanicCompanion.create({...input,principal:current,verifiedSubject:bridgeSubject}));
           }
           if(path==='/api/session'&&req.method==='GET')return json(200,{authenticated:true,user:{...current.user,...persistence.language(current.user.id)},cacheScope:current.user.id,googleConfigured:Boolean(identityService.configured)});
+          if(path==='/api/folders'&&req.method==='GET')return json(200,await persistence.folders(current.user.id));
+          if(path==='/api/folders'&&req.method==='POST')return json(201,await persistence.createFolder(current.user.id,parseBridgeBody().name));
+          const bridgeFolder=/^\/api\/folders\/([a-f0-9-]{36})$/i.exec(path);
+          if(bridgeFolder&&req.method==='PATCH')return json(200,await persistence.renameFolder(current.user.id,bridgeFolder[1],parseBridgeBody().name));
           if(path==='/api/notes'&&req.method==='GET'){
             const notes=await persistence.listNotes(current.user.id);
             if(query!=='?include=conversation')return json(200,notes);
