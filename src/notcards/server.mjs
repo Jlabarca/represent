@@ -197,7 +197,7 @@ export async function startNotcardsServer({directory=process.env.NOTCARDS_DATA_D
             const input = parseBridgeBody();
             if (input.workspaceCaptureId != null) {
               const result = await persistence.compose(current.user.id, {
-                draftId: input.workspaceCaptureId, body: input.workspaceBody, title: input.title || '', split: false, folderId: null,
+                draftId: input.workspaceCaptureId, body: input.workspaceBody, title: input.title || '', split: false, folderId: input.folderId ?? null,
               }, { allowAutoSummary: false, sourceUrl: input.url });
               return json(201, await account.notebook.get(result.ids[0]));
             }

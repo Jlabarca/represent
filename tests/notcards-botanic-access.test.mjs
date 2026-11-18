@@ -117,11 +117,12 @@ test('Botanic bridge reads and writes existing account notebooks without trigger
   app.store.videoImporter.enqueue = async () => ({status:'ready',title:'Captioned fixture',
     segments:[{start:12,text:'Private source for browser qualification.'}]});
   const capture = { workspaceCaptureId:'36c15a63-1161-46fb-9704-8222326cd223', workspaceBody:'Indented\n\n  verbatim',
-    title:'Video research',url:'https://www.youtube.com/watch?v=dQw4w9WgXcQ' };
+    title:'Video research',folderId:folder.body.id,url:'https://www.youtube.com/watch?v=dQw4w9WgXcQ' };
   const save = async body => (await call('/api/notes',{method:'POST',body})).body;
   const firstCapture = await save(capture);
   assert.equal(firstCapture.personalNotes,capture.workspaceBody,JSON.stringify(firstCapture));
   assert.equal(firstCapture.autoSummaryEligible,false);
+  assert.equal(firstCapture.folderId,folder.body.id);
   assert.notEqual(firstCapture.id,'dQw4w9WgXcQ');
   assert.equal((await save(capture)).id,firstCapture.id);
   const separateCapture = await save({...capture,workspaceCaptureId:'01cc06ec-985a-470a-93f1-678a996a7380'});
