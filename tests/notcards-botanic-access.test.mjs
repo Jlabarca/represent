@@ -82,9 +82,26 @@ test('Botanic bridge reads and writes existing account notebooks without trigger
   const reusedRequest=await call('/api/botanic/companion',{method:'POST',body:{...companionRequest,conversationId:'88f4ad4d-7560-4f70-9f80-ec4c2c7a9518'}});assert.equal(reusedRequest.response.status,409);
   const companionRead=await call(`/api/notes/${first.body.cardId}`);assert.equal(companionRead.response.status,200);assert.equal(companionRead.body.botanicConversationId,conversationId);assert.equal(imports,0);
   const foreignRead=await call(`/api/notes/${first.body.cardId}`,{subject:'other-subject'});assert.equal(foreignRead.response.status,404);
-  const unknownBefore=app.store.db.prepare('SELECT COUNT(*) AS count FROM users').get().count;
-  const unknown=await call('/api/botanic/companion',{subject:'unregistered-subject',method:'POST',body:{conversationId:'6bab5a03-c649-4d85-bd23-705bd95abac3',title:'No account',requestId:'unknown_user_01'}});
-  assert.equal(unknown.response.status,401);assert.equal(app.store.db.prepare('SELECT COUNT(*) AS count FROM users').get().count,unknownBefore);
+  const users=()=>app.store.db.prepare('SELECT COUNT(*) AS count FROM users').get().count;
+  const accountsFor=sub=>app.store.db.prepare('SELECT id,email,display_name AS displayName FROM users WHERE issuer=? AND subject=?').all('https://accounts.google.com',sub);
+  // Only a verified assertion creates an account: a bad signature, a disallowed route and an unsigned request do not.
+  const before=users();
+  const send=headers=>new Promise((resolve,reject)=>{const request=http.request({host:'127.0.0.1',port:new URL(local).port,path:'/api/notes',headers:{Host:new URL(notcardsOrigin).host,...headers}},response=>{response.resume();response.on('end',()=>resolve(response.statusCode));});request.on('error',reject);request.end();});
+  const forged=signBotanicNotebookAssertion({privateKey:generateKeyPairSync('ed25519').privateKey,issuer:botanicOrigin,audience:notcardsOrigin,subject:'forged-subject',method:'GET',path:'/api/notes'});
+  assert.equal(await send({'x-botanic-assertion':forged}),401);
+  assert.equal((await call('/api/config',{subject:'new-subject'})).response.status,401);
+  assert.equal(await send({}),401);
+  assert.equal(users(),before);
+  // Two first requests at once create one account, with an empty library of its own.
+  const firsts=await Promise.all([call('/api/notes',{subject:'new-subject'}),call('/api/folders',{subject:'new-subject'})]);
+  assert.deepEqual(firsts.map(r=>[r.response.status,r.body]),[[200,[]],[200,[]]]);
+  assert.equal(users(),before+1);
+  const [made]=accountsFor('new-subject');assert.deepEqual([made.email,made.displayName],['','']);
+  assert.equal((await call('/api/folders',{subject:'new-subject',method:'POST',body:{name:'Primera'}})).response.status,201);
+  // Signing in to Notcards later is the same account, now with its email and name.
+  const signedIn=app.store.user({issuer:'https://accounts.google.com',subject:'new-subject',email:'new@example.test',displayName:'New Person'});
+  assert.equal(signedIn.id,made.id);assert.equal(users(),before+1);
+  assert.equal((await call('/api/folders',{subject:'new-subject'})).body.length,1);
 
   const ownerAccount=await app.store.account(owner.id),collisionConversation='9feae231-7b27-4cd4-b437-f13454022c4c',collisionCard=botanicCompanionCardId(owner.id,collisionConversation);
   await ownerAccount.notebook.put({id:collisionCard,title:'Existing unrelated note',updatedAt:new Date().toISOString(),sourceType:'text',url:null,segments:[],revisions:[],personalNotes:'Keep me'});

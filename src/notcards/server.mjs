@@ -94,9 +94,8 @@ export async function startNotcardsServer({directory=process.env.NOTCARDS_DATA_D
         bridgeBody=Buffer.concat(chunks);
         const verified=botanicAccess.verify(assertion,{method:req.method,path:bridgePath,body:bridgeBody});
         bridgeSubject=verified.subject;
-        const user=persistence.db.prepare('SELECT id,email,display_name AS displayName FROM users WHERE issuer=? AND subject=?').get('https://accounts.google.com',verified.subject);
-        if(!user)throw problem(401,'Sign in to Notcards to continue.','sign_in_required');
-        bridgePrincipal={user,auth:'botanic'};
+        // Only a verified assertion reaches this line, so a person's first Botanic request creates their account.
+        bridgePrincipal={user:persistence.botanicUser(verified.subject),auth:'botanic'};
       }
       const cookieValue=name=>req.headers.cookie?.split(';').map(item=>item.trim()).find(item=>item.startsWith(`${name}=`))?.slice(name.length+1)||null;
       const clearCookie=(name,path='/')=>`${name}=; HttpOnly; SameSite=Lax; Path=${path}; Max-Age=0${new URL(origin).protocol==='https:'?'; Secure':''}`;

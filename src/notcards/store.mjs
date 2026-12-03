@@ -67,6 +67,16 @@ export class NotcardsStore {
     return user;
   }
 
+  // The account for a Google subject that Botanic has already verified (a signed notebook assertion). The assertion
+  // carries no email or name; a later Google sign-in here fills them in on this same row (see user()). The unique
+  // (issuer, subject) key makes concurrent first requests create one account.
+  botanicUser(subject) {
+    const issuer = 'https://accounts.google.com';
+    this.db.prepare('INSERT INTO users(id,issuer,subject,email,display_name,created_at) VALUES(?,?,?,?,?,?) ON CONFLICT(issuer,subject) DO NOTHING')
+      .run(randomUUID(),issuer,subject,'','',this.clock());
+    return this.db.prepare('SELECT id, email, display_name AS displayName FROM users WHERE issuer=? AND subject=?').get(issuer,subject);
+  }
+
   issueSession(userId) {
     const token = opaque();
     const expiresAt = this.clock() + 14 * 24 * 60 * 60_000;
