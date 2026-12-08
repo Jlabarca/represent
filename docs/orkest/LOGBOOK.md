@@ -937,3 +937,21 @@ Operator runs the four explanations with the key, rates ten statements per folde
 - Moved `not.maremoto.dev` from lab1 Docker Desktop to prod1 after the lab1 engine outage (530/1033 on Botanic Home). Same named tunnel and hostname, so Botanic and the extension needed no config changes. Cutover 09:05:27Z–09:05:58Z; counts, note hash and env hash equal; public `/api/session` 200.
 - prod1 `backup.sh` gained a `sqlite` label (`VACUUM INTO` + integrity_check). The restore drill of snapshot `33297ae3` matched live. Runbook, rollback and deploy steps: ware `docs/reference/prod1.md` § notcards (`e54328e`).
 - The lab1 volume and image are kept until 2026-12-03 as rollback. The signed-in Botanic Home UI check is pending the operator's sign-in.
+
+## 2026-12-08 — Git consolidation plan
+
+### Accomplished
+
+- Inventoried 12 local branches and 29 worktrees. Verified all worktree archives, binary patches, initial ref/detached-HEAD bundle and archived common Git metadata in `D:/ware/represent-recovery/2026-12-08`; backup gate `20261208T163810Z-represent-recovery-backup-c6b150c1` passed.
+
+### Decisions
+
+- The operator authorized consolidation into main, verification and guarded cleanup after unfinished work is preserved. Commit this plan before merging the two published lines in an isolated worktree. Keep pre-existing harness edits separate.
+
+### Blockers
+
+- Consolidated application verification is pending. Dirty unmatched work and the local-only Botanic connector variant must remain recoverable; the pending harness update and managed budget mismatch are outside this product merge.
+
+### Next
+
+- Merge the Botanic bridge, explicitly configure main as integration, run the full suite and native smoke, then fast-forward/publish main and reap only proven finished lanes. See `reports/git-consolidation-2026-12-08.md`.

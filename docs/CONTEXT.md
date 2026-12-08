@@ -2,7 +2,11 @@
 
 > Living doc. Single source of truth for project state, decisions, and current sprint.
 > See `DOCS-PROTOCOL.md` for the rules that govern this file.
-> Updated: 2026-11-17
+> Updated: 2026-12-08
+
+## Git consolidation (2026-12-08)
+
+The operator authorized backup, consolidation into `main`, verification, and cleanup after preserving unfinished work. The initial 29 worktrees and their local files are preserved in the verified recovery set at `D:/ware/represent-recovery/2026-12-08`. Maintenance proceeds on `codex/git-consolidation`: combine `codex/represent-v0` and `codex/botanic-home-bridge`, qualify the result, then advance `main`. Pre-existing primary-checkout Orkest edits remain separate. [Plan and evidence](orkest/reports/git-consolidation-2026-12-08.md).
 
 ## Notcards web notebook (2026-11-17)
 

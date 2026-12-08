@@ -6,6 +6,8 @@ Before the fresh Orkest-platform design, read the **[exploration learning record
 
 ## Root living documents
 
+[Git consolidation plan and evidence — December 8, 2026](orkest/reports/git-consolidation-2026-12-08.md) records the recovery set, integration verification and guarded worktree cleanup.
+
 **Notcards** uses a development environment at `not.maremoto.dev`. [Hosted setup, Chrome testing and rollback](guides/notcards-dev.md).
 
 | Doc | Purpose |
