@@ -991,3 +991,21 @@ Operator runs the four explanations with the key, rates ten statements per folde
 ### Next
 
 - Continue new work from main. Use the recovery `FINAL-AUDIT.json` to review unfinished lanes individually, accepting useful differences or deliberately archiving superseded work before any further removal.
+
+## 2026-12-08 — Remaining-lane maintenance plan
+
+### Accomplished
+
+- Reviewed 144 non-generated files across the remaining linked worktrees. Confirmed connector content at main ancestor eaa5007; identified two selective video fixes and a genuinely unintegrated browser-service prototype.
+
+### Decisions
+
+- The operator approved porting/testing the fixes, parking the prototype and explicitly retiring superseded lanes after archival verification. Preserve the primary checkout's Orkest rollout and research byte-for-byte; use exact-path evidence and removal records.
+
+### Blockers
+
+- Formal Orkest start refuses the pre-existing customized-budget manifest mismatch. No run or lock started; policy/trust and pending harness bytes remain untouched. This maintenance will not claim formal Orkest promotion.
+
+### Next
+
+- Execute behavioral red/green regression checks, qualify committed source, snapshot parked work and verify the recovery set before exact-path archival retirement.

@@ -50,3 +50,17 @@ Final inventory: **six local branches, 21 worktrees (18 dirty)**. This is 29 ini
 - Full Git object integrity, whitespace checks, both input-tip ancestry checks, published-main equality and remaining unfinished-file hashes passed. Recovery files include `cleanup-doctor.json`, `removed.ndjson`, `duplicate-files-cleared.ndjson`, `publication.json` and `FINAL-AUDIT.json`.
 
 No deployment, paid inference, unrelated harness adoption, native trust change or budget-policy rewrite occurred. The pre-existing live first-send acceptance gap is not closed by these local integration checks.
+
+## Approved remaining-lane retirement plan
+
+The operator approved this plan after the file-by-file review. Commit it before source edits. Use the existing clean consolidation checkout; leave the primary checkout's 57 dirty/untracked files intact.
+
+1. Add regression tests in `tests/notcards-video-import.test.mjs` for exact caption-endpoint validation and persisted synchronous import failure reasons (disabled, queue full and unknown failures). Execute the new tests against unchanged source and capture the expected behavioral failures.
+2. Update only `src/notcards/video-import.mjs` (exact `/api/timedtext` path) and `src/notcards/store.mjs` (share actual error-code mapping between synchronous and asynchronous failures). Run focused tests, commit the three exact paths, then run the full suite on committed source. Preserve newer title, rate-limit and transcript parsing behavior.
+3. Snapshot the seven transcript-fallback changed files into a parked Git commit/tag, verify a standalone bundle and the file bytes, and record the missing browser service/dependency and opt-in work. Archive the connector tip as content-equivalent historical work, not an ancestry merge.
+4. Recheck every retirement candidate against the existing verified per-file archives, including ignored files and research artifacts. Refuse changed/unbacked files, nested repositories, locked or active lanes. Log exact refs/HEADs, archive identities and explicit retirement reasons before removal. Use the existing guarded link routines, validate absolute target boundaries, and let Git remove each exact registered worktree. This is the operator-approved archival retirement of superseded drafts; do not fake merge ancestry or liveness to make automatic REAP succeed.
+5. Keep the transcript prototype recoverable by named parked tag/bundle and all research variants in the verified recovery set. Keep the primary Orkest/research dirt in place. Retire the clean consolidation checkout only after publication and receipt export. Do not delete remote development branches without a specific remote-deletion approval.
+
+Documentation paths: this report, `docs/CONTEXT.md`, `docs/README.md`, a parked-work note under `docs/orkest/parked/`, and append-only `docs/orkest/LOGBOOK.md`. Verification adapters, archive scripts, snapshots and removal records stay in the external recovery directory.
+
+The formal Orkest starter returned `Managed release bytes do not match the manifest: orkest-budget.json`; no run/lock was started. Preserve the customized policy, installed harness edits and trust. Use scoped Git preflight/commit and truthful captured verification for this explicitly authorized maintenance; do not claim formal tracker promotion.
