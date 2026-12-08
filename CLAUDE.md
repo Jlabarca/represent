@@ -24,7 +24,7 @@ OPERATIONS resources; locate authoring/projection roots in harness-registry.json
 
 Live trackers are `docs/orkest/<topic>.imp.md` (lowercase DESCRIPTION_NAME);
 ID/frontmatter/H1 agree as `KEY-N: DESCRIPTION_NAME` (key from docs/orkest/.key;
-legacy `ORK-NNNNNN` without one or for older trackers). Existing `-ORK.md`
+`ORK-N` without a key). Existing six-digit ORK IDs retain their stored spelling. Existing `-ORK.md`
 and legacy `-IMPL.md` trackers stay readable. Done/planned/parked stay separate.
 Product state remains in docs/CONTEXT.md and docs/TODO.md; durable history is the
 append-only docs/orkest/LOGBOOK.md. Handoffs are ephemeral and never staged.
