@@ -6,7 +6,7 @@
 
 ## Git consolidation (2026-12-08)
 
-The operator authorized backup, consolidation into `main`, verification, and cleanup after preserving unfinished work. The initial 29 worktrees and their local files are preserved in the verified recovery set at `D:/ware/represent-recovery/2026-12-08`. Maintenance proceeds on `codex/git-consolidation`: combine `codex/represent-v0` and `codex/botanic-home-bridge`, qualify the result, then advance `main`. Pre-existing primary-checkout Orkest edits remain separate. [Plan and evidence](orkest/reports/git-consolidation-2026-12-08.md).
+`main` now contains both published development histories and is explicitly declared as integration. Qualified source `d3e87d9` passed all 197 application tests and the packaged native Botanic/Mongo scenario, with zero failures/skips; main was published and the primary checkout switched without changing any saved local-file bytes. The initial 29 worktrees are preserved in `D:/ware/represent-recovery/2026-12-08`. Guarded cleanup removed nine finished worktrees and seven original branches (plus four temporary audit aliases). Six local branches and 21 worktrees remain, including the clean consolidation checkout; 18 contain preserved unfinished edits. The connector variant and recently active bridge remain. No further lanes qualify for automatic reaping. Pre-existing Orkest edits and the managed-budget startup mismatch remain separate. [Plan and evidence](orkest/reports/git-consolidation-2026-12-08.md).
 
 ## Notcards web notebook (2026-11-17)
 

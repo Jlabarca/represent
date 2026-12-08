@@ -973,3 +973,21 @@ Operator runs the four explanations with the key, rates ten statements per folde
 ### Next
 
 - Publish main, verify input-tip ancestry and primary-checkout local-file preservation, then run guarded cleanup against main and record retained unfinished lanes.
+
+## 2026-12-08 — Main publication and guarded cleanup
+
+### Accomplished
+
+- Published qualified consolidation to main and switched the primary checkout while preserving all 57 backup-time local-file hashes. Removed nine finished worktrees and eleven branch refs (seven original branches plus four temporary detached-lane aliases), with zero refusals/partial removals. Dependency junction targets remained unchanged. Final Git integrity, source ancestry, whitespace, remote equality and unfinished-file hash checks passed.
+
+### Decisions
+
+- Main is the integration branch. Keep 18 dirty worktrees and the clean local-only connector variant available and archived; recent-owner protection also keeps the bridge and clean consolidation checkout. Remote development branches remain recovery pointers. Exact inventories, receipts and removal records live in `D:/ware/represent-recovery/2026-12-08`.
+
+### Blockers
+
+- No remaining automatically reapable lanes. Unmatched unfinished files need focused feature review before further retirement; connector `6efa467` needs a comparison. Existing harness edits/startup budget mismatch and the live Botanic first-send acceptance gap remain separate.
+
+### Next
+
+- Continue new work from main. Use the recovery `FINAL-AUDIT.json` to review unfinished lanes individually, accepting useful differences or deliberately archiving superseded work before any further removal.
