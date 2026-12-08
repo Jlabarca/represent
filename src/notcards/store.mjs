@@ -3,7 +3,7 @@ import {createHash, randomBytes, randomUUID} from 'node:crypto';
 import {mkdir, chmod, readFile, writeFile, unlink, readdir, stat} from 'node:fs/promises';
 import {join} from 'node:path';
 import {NotebookStore, videoIdentity, replaceFile, parseTranscript} from '../clay-notes/core.mjs';
-import {extractLinks, sourceTypeForLink, youtubeVideo} from '../clay-notes/web/composer-links.mjs';
+import {canonicalizeLink,extractLinks, sourceTypeForLink, youtubeVideo} from '../clay-notes/web/composer-links.mjs';
 import {VideoImportService} from './video-import.mjs';
 import {locales} from '../clay-notes/web/i18n.mjs';
 
@@ -65,6 +65,16 @@ export class NotcardsStore {
     const user = {id:randomUUID(),...identity};
     this.db.prepare('INSERT INTO users(id,issuer,subject,email,display_name,created_at) VALUES(?,?,?,?,?,?)').run(user.id,user.issuer,user.subject,user.email,user.displayName,this.clock());
     return user;
+  }
+
+  // The account for a Google subject that Botanic has already verified (a signed notebook assertion). The assertion
+  // carries no email or name; a later Google sign-in here fills them in on this same row (see user()). The unique
+  // (issuer, subject) key makes concurrent first requests create one account.
+  botanicUser(subject) {
+    const issuer = 'https://accounts.google.com';
+    this.db.prepare('INSERT INTO users(id,issuer,subject,email,display_name,created_at) VALUES(?,?,?,?,?,?) ON CONFLICT(issuer,subject) DO NOTHING')
+      .run(randomUUID(),issuer,subject,'','',this.clock());
+    return this.db.prepare('SELECT id, email, display_name AS displayName FROM users WHERE issuer=? AND subject=?').get(issuer,subject);
   }
 
   issueSession(userId) {
@@ -215,7 +225,7 @@ export class NotcardsStore {
     if(bytes>this.maxBytes)throw problem(409,`This account has reached its ${Math.round(this.maxBytes/1024/1024)} MiB storage limit`);
   }
 
-  async createNote(userId,input) {
+  async createNote(userId,input,{scheduleVideoWork=true}={}) {
     const account=await this.account(userId);
     let video=null;
     const note=await this.withAccountWrite(account,async()=>{
@@ -232,7 +242,22 @@ export class NotcardsStore {
       if (typeof content==='string' && content.trim()) note=await account.notebook.transcript(note.id,content,input.source || 'pasted text');
       return note;
     });
-    return video?this.scheduleVideoImport(userId,note.id):note;
+    return video&&scheduleVideoWork?this.scheduleVideoImport(userId,note.id):note;
+  }
+
+  async ensureBotanicCompanionNote(userId,{cardId,conversationId,title}={}) {
+    if(!/^[A-Za-z0-9_-]{11}$/.test(cardId||'')||!/^([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i.test(conversationId||''))throw problem(400,'Botanic conversation companion is invalid');
+    const account=await this.account(userId);
+    return this.withAccountWrite(account,async()=>{
+      const existing=await account.notebook.get(cardId);
+      if(existing){if(existing.botanicConversationId!==conversationId||existing.sourceType!=='botanic-conversation')throw problem(409,'Companion notebook ID is already occupied.','companion_card_collision');return existing;}
+      const normalized=clean(title,500);if(!normalized)throw problem(400,'A companion notebook title is required.');
+      const note={id:cardId,url:null,title:normalized,channel:null,thumbnail:null,createdAt:new Date(this.clock()).toISOString(),updatedAt:new Date(this.clock()).toISOString(),state:'awaiting_transcript',error:null,segments:[],revisions:[],conversations:[],personalNotes:'',pinned:false,color:'cream',finish:null,transcriptSource:null,sourceType:'botanic-conversation',folderId:null,botanicConversationId:conversationId};
+      await this.assertCapacity(account,{newNote:true,additionalBytes:Buffer.byteLength(JSON.stringify(note))+2048});
+      // This direct notebook write deliberately avoids video-ready/import hooks.
+      await account.notebook.put(note);
+      return note;
+    });
   }
 
   async ensureVideoImport(userId,noteId) {
@@ -318,14 +343,16 @@ export class NotcardsStore {
     return updated;
   }
 
-  async compose(userId,input) {
+  async compose(userId,input,{allowAutoSummary=true,sourceUrl}={}) {
     if(!input||typeof input!=='object'||!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(input.draftId||''))throw problem(400,'A valid draftId is required');
     if(typeof input.body!=='string'||input.body.length>50_000)throw problem(400,'Draft text is required and must be at most 50,000 characters');
     if(typeof input.title!=='string'||input.title.length>500||typeof input.split!=='boolean'||!(input.folderId===null||typeof input.folderId==='string'&&/^[0-9a-f-]{36}$/i.test(input.folderId)))throw problem(400,'Composer options are invalid');
     if(!input.body.trim()&&!input.title.trim())throw problem(400,'Enter a note or a title');
-    const links=extractLinks(input.body);
+    const explicitSource = sourceUrl && canonicalizeLink(sourceUrl);
+    if (sourceUrl && !explicitSource) throw problem(400,'Invalid source address');
+    const links = [...new Set([explicitSource, ...extractLinks(input.body)].filter(Boolean))];
     if(links.length>100)throw problem(400,'A draft can contain at most 100 unique links');
-    const payload={body:input.body,title:clean(input.title,500),split:input.split,folderId:input.folderId,links};
+    const payload={body:input.body,title:clean(input.title,500),split:input.split,folderId:input.folderId,links,...(!allowAutoSummary && {workspace:true})};
     const payloadJson=JSON.stringify(payload),payloadHash=hashHex(payloadJson),account=await this.account(userId);
     const result=await this.withAccountWrite(account,async()=>{
       if(payload.folderId&&!account.folders.some(folder=>folder.id===payload.folderId))throw problem(400,'Choose a folder in your account');
@@ -334,7 +361,7 @@ export class NotcardsStore {
       if(!draft){
         const items=payload.split&&links.length?links:[links[0]||null];
         const firstYoutube=links.length?Boolean(youtubeVideo(links[0])):false;
-        const plan=items.map((link,index)=>({link,index,id:randomBytes(9).toString('base64url').slice(0,11),sourceType:payload.split?(link?sourceTypeForLink(link):'text'):(links.length?sourceTypeForLink(links[0]):'text'),autoSummaryEligible:index===0&&firstYoutube}));
+        const plan=items.map((link,index)=>({link,index,id:randomBytes(9).toString('base64url').slice(0,11),sourceType:payload.split?(link?sourceTypeForLink(link):'text'):(links.length?sourceTypeForLink(links[0]):'text'),autoSummaryEligible:allowAutoSummary&&index===0&&firstYoutube}));
         const rowPayload={...payload,plan};
         const estimated=plan.reduce((sum,item)=>sum+Buffer.byteLength(JSON.stringify({id:item.id,url:item.link,title:payload.title,personalNotes:item.index===0?payload.body:'',composerDraftId:input.draftId}))+2048,0);
         await this.assertCapacity(account,{newNotes:plan.length,additionalBytes:estimated});
