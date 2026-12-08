@@ -16,6 +16,35 @@ const playerHtml=(id,{tracks=[{languageCode:'es',baseUrl:`https://www.youtube.co
 };
 const json3=events=>new Response(JSON.stringify({events}),{headers:{'content-type':'application/json'}});
 
+test('caption URLs require the exact timedtext endpoint path',()=>{
+  for(const host of ['www.youtube.com','youtube.com','www.youtube-nocookie.com']){
+    const accepted=videoImportInternals.safeCaptionUrl(`https://${host}/api/timedtext?v=abcdefghijk`);
+    assert.equal(accepted.pathname,'/api/timedtext');
+    assert.equal(accepted.searchParams.get('fmt'),'json3');
+    for(const path of ['/other/api/timedtext','/api/timedtext/extra','/api/timedtext-other']){
+      assert.equal(videoImportInternals.safeCaptionUrl(`https://${host}${path}?v=abcdefghijk`),null,path);
+    }
+  }
+});
+
+test('synchronous importer failures persist the actual failure reason',async t=>{
+  for(const [code,reason] of [['video_import_disabled','import_disabled'],['video_import_backlog','backlog_full'],['unexpected_import_error','source_unavailable']]){
+    await t.test(code,async t=>{
+      const directory=await mkdtemp(join(tmpdir(),'notcards-import-failure-'));
+      const importer={enqueue(){throw Object.assign(new Error(code),{code});},close:async()=>{}};
+      const store=await new NotcardsStore({directory,videoImporter:importer}).init();
+      t.after(async()=>{await store.close();await rm(directory,{recursive:true,force:true});});
+      const user=store.user({issuer:'https://fixture.invalid',subject:code,email:'fixture@example.invalid',displayName:'Test'});
+      const note=await store.createNote(user.id,{url:video('abcdefghijk').url,title:'Saved video'},{scheduleVideoWork:false});
+      await store.scheduleVideoImport(user.id,note.id);
+      const saved=await (await store.account(user.id)).notebook.get(note.id);
+      assert.equal(saved.videoImport.status,'failed');
+      assert.equal(saved.videoImport.reason,reason);
+      assert.equal(saved.title,'Saved video');
+    });
+  }
+});
+
 test('parses public YouTube page state and transcript endpoints without trusting arbitrary hosts',()=>{
   const html=playerHtml('abcdefghijk',{showTranscript:true});
   assert.equal(videoImportInternals.parsePlayerResponse(html).captions.playerCaptionsTracklistRenderer.captionTracks.length,1);

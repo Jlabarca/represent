@@ -291,10 +291,11 @@ export class NotcardsStore {
       note=await this.withAccountWrite(account,()=>account.notebook.mutate(noteId,current=>{if(!current.videoImport||current.videoImport.status!=='pending')current.videoImport={status:'pending',startedAt:new Date(this.clock()).toISOString(),attemptCount:(current.videoImport?.attemptCount||0)+1};}));
     }
     let queued;
-    try{queued=this.videoImporter.enqueue(note.url);}catch{return this.persistVideoImport(userId,noteId,{status:'failed',reason:'backlog_full'});}
+    const reasonFor=error=>error.code==='video_import_disabled'?'import_disabled':error.code==='video_import_backlog'?'backlog_full':'source_unavailable';
+    try{queued=this.videoImporter.enqueue(note.url);}catch(error){return this.persistVideoImport(userId,noteId,{status:'failed',reason:reasonFor(error)});}
     const run=queued
       .then(result=>this.persistVideoImport(userId,noteId,result))
-      .catch(error=>this.persistVideoImport(userId,noteId,{status:'failed',reason:error.code==='video_import_disabled'?'import_disabled':error.code==='video_import_backlog'?'backlog_full':'source_unavailable'}))
+      .catch(error=>this.persistVideoImport(userId,noteId,{status:'failed',reason:reasonFor(error)}))
       .catch(()=>null)
       .finally(()=>{if(this.videoImportJobs.get(key)===run)this.videoImportJobs.delete(key);});
     this.videoImportJobs.set(key,run);

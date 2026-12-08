@@ -55,7 +55,7 @@ function parseYtcfg(html){
 function safeCaptionUrl(value){
   let url;try{url=new URL(value);}catch{return null;}
   if(url.protocol!=='https:'||url.username||url.password||url.port||!['www.youtube.com','youtube.com','www.youtube-nocookie.com'].includes(url.hostname.toLowerCase()))return null;
-  if(!url.pathname.includes('/api/timedtext'))return null;
+  if(url.pathname!=='/api/timedtext')return null;
   url.searchParams.set('fmt','json3');
   return url;
 }
