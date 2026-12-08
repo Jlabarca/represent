@@ -64,3 +64,17 @@ The operator approved this plan after the file-by-file review. Commit it before 
 Documentation paths: this report, `docs/CONTEXT.md`, `docs/README.md`, a parked-work note under `docs/orkest/parked/`, and append-only `docs/orkest/LOGBOOK.md`. Verification adapters, archive scripts, snapshots and removal records stay in the external recovery directory.
 
 The formal Orkest starter returned `Managed release bytes do not match the manifest: orkest-budget.json`; no run/lock was started. Preserve the customized policy, installed harness edits and trust. Use scoped Git preflight/commit and truthful captured verification for this explicitly authorized maintenance; do not claim formal tracker promotion.
+
+## Selective video fixes and parked-source evidence
+
+Maintenance plan `459fde4` preceded source changes. Main had independently advanced through `cffd7b8` (Orkest v0.1-469) and `b851f39` (usage reserve stays disabled). Both commits were preserved intact by merging main into the isolated maintenance branch; their publication is separate from this maintenance approval. A fresh recovery snapshot preserves the remaining 16 primary local files and both commits in `retirement/before-retirement.bundle`.
+
+Fix commit `9bda171eaf33cecaee2a86d35a9f2c0abe1f9579` changes only the two approved production files and their regression test file. Behavioral red: five counted tests, one pass/four failures (including the parent group), with expected URL-validation and disabled/unknown failure-reason assertions. The initial test draft's unrelated retry-time assertion was removed before the qualifying red; both logs are retained. Focused green: **16/16**, zero failures/skips.
+
+Full suite at committed source `9bda171`: **202/202 passed**, zero failures/errors/skips, strict qualifying PASS in 20.3 seconds, gate `20261208T213024Z-represent-video-fixes-full-retry-f79e1da5`. The first full run had 201 passes and one unrelated Windows ENOTEMPTY temporary-directory teardown failure in Visu; its failed receipt remains intact. No source change was made between the full runs.
+
+Pinscan was run before production edits. Its reported missing literals are temporary fixture paths in unrelated Visu tests; no route/file/schema rename or fixture-path change is involved. The existing video regression file owns the affected caption validator and persisted import-error expectations.
+
+The transcript prototype's seven changed files are captured in commit `aea03cc7c1e23e2689b50ff0e7575b8aba454ff3`, tag `parked/notcards-transcript-fallback-2026-12-08`. Every changed snapshot blob was verified; a standalone bundle also verified. [Parked source and resume constraints](../parked/transcript-browser-fallback.md). Connector commit `6efa467` is preserved by `archive/notcards-botanic-connector-2026-12-08` and both recovery bundles. These are explicit preserved/archived states, not claims of ancestry integration.
+
+Retirement execution and final inventories follow after the archive preflight and primary-local-byte checks succeed.

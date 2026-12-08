@@ -8,6 +8,8 @@ Before the fresh Orkest-platform design, read the **[exploration learning record
 
 [Git consolidation plan and evidence — December 8, 2026](orkest/reports/git-consolidation-2026-12-08.md) records the recovery set, integration verification and guarded worktree cleanup.
 
+[Parked transcript browser prototype](orkest/parked/transcript-browser-fallback.md) identifies its source tag, standalone recovery bundle and remaining packaging/verification work.
+
 **Notcards** uses a development environment at `not.maremoto.dev`. [Hosted setup, Chrome testing and rollback](guides/notcards-dev.md).
 
 | Doc | Purpose |
