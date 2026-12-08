@@ -955,3 +955,21 @@ Operator runs the four explanations with the key, rates ten statements per folde
 ### Next
 
 - Merge the Botanic bridge, explicitly configure main as integration, run the full suite and native smoke, then fast-forward/publish main and reap only proven finished lanes. See `reports/git-consolidation-2026-12-08.md`.
+
+## 2026-12-08 — Consolidated source qualification
+
+### Accomplished
+
+- Plan `736ada3`, merge `c0d246d` and main policy `d3e87d9` preserve both published development histories. Strict counted gates passed: full Node suite 197/197, native packaged Botanic/Mongo scenario 1/1; zero failures/errors/skips. The backup bundle was independently cloned and passed full object integrity checks.
+
+### Decisions
+
+- Advance main only to this qualified source plus documentation evidence. Retain original nonqualifying reporting receipts; external adapters derive accepted counts from real executions without changing product or harness code.
+
+### Blockers
+
+- No consolidation verification blocker remains. Live deployed first-send acceptance and unfinished local harness/product work are separate from this Git maintenance and remain unclaimed.
+
+### Next
+
+- Publish main, verify input-tip ancestry and primary-checkout local-file preservation, then run guarded cleanup against main and record retained unfinished lanes.

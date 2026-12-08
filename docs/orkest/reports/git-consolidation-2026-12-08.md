@@ -24,4 +24,11 @@ Exact planned documentation paths: `docs/CONTEXT.md`, `docs/README.md`, this rep
 
 ## Verification and cleanup outcome
 
-Pending. Record actual results before advancing main or deleting lanes.
+Qualified source: `d3e87d99a01d584071f4cb814530fb65eba86516` (plan `736ada3`, merge `c0d246d`, explicit-main configuration `d3e87d9`). Both original published tips are ancestors. The isolated worktree is clean and `git diff --check` / full object integrity checks pass.
+
+- Full Node 22 suite: **197 passed, zero failed/errors/skipped**, strict qualifying PASS, 36.2 seconds; gate `20261208T164554Z-represent-consolidated-suite-counted-bfe34fba`.
+- Native packaged Botanic integration: **one scenario passed, zero failed/errors/skipped**, strict qualifying PASS, 25.1 seconds; gate `20261208T164554Z-represent-consolidated-native-counted-34902ce4`. Existing image `notcards-botanic:rep12-card-spec`, candidate native server overlay and isolated disposable `mongo:8.0.20`; verifies native models, Google subject, first turn, saved messages and confirmed deletion. No deployed service or model call is involved.
+- The installed harness does not parse TAP. Earlier successful executions were truthfully recorded as NOT QUALIFYING (`no-passing-tests`); external adapters now translate actual runner summaries into recognized counts. No application/harness source or original verdict was altered to obtain qualification.
+- Recovery drill: cloned `all-refs.bundle` into `restore-check.git`, ran full `git fsck`, and confirmed both detached integration commit `3e86be8` and local-only connector `6efa467` are recoverable.
+
+Receipts and complete logs are retained under `D:/ware/represent-recovery/2026-12-08/verification/`. Only documentation changes follow this qualified source. Publication and guarded cleanup outcomes will be appended after execution.
