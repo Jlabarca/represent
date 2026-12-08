@@ -1009,3 +1009,22 @@ Operator runs the four explanations with the key, rates ten statements per folde
 ### Next
 
 - Execute behavioral red/green regression checks, qualify committed source, snapshot parked work and verify the recovery set before exact-path archival retirement.
+
+## 2026-12-08 — Video fixes, parked prototype and final lane retirement
+
+### Accomplished
+
+- Fix `9bda171` restricts caption requests to the exact timedtext endpoint and preserves disabled/backlog/unknown importer reasons for synchronous failures. Behavioral red was followed by focused 16/16 green and full 202/202 green with zero skips/errors. The first full run's unrelated Windows Visu teardown failure remains recorded.
+- Verified and explicitly retired 19 archived old lanes, then removed the clean temporary maintenance checkout after exporting/acknowledging its receipts. Main is the sole local branch and primary checkout. All 16 remaining primary local-file hashes still match their fresh archive; original research and working variants remain in the recovery set.
+
+### Decisions
+
+- Preserve the unfinished transcript prototype by parked tag `parked/notcards-transcript-fallback-2026-12-08`, snapshot `aea03cc7`, independently restored/verified bundle and parked source note. Preserve connector `6efa467` by archive tag and bundles. The operator explicitly approved pushing main including the independently created Orkest commits cffd7b8 and b851f39. Keep remote development branches intact.
+
+### Blockers
+
+- No remaining cleanup or video-verification blocker. The browser prototype still needs service packaging, locked dependencies, explicit opt-in and qualification before use. This maintenance makes no new native-harness, deployed Botanic or live-inference acceptance claim.
+
+### Next
+
+- Continue normal development from main. Resume the parked prototype only as an explicitly scoped feature from current main; use the recovery archive for any historical lane or research artifact.
